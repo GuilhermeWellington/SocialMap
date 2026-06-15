@@ -1,0 +1,52 @@
+{
+  "expo": {
+    "name": "SocialMAP",
+    "slug": "socialmap",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "socialmap",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "backgroundColor": "#050816",
+      "resizeMode": "contain"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.socialmap.app",
+      "config": {
+        "googleMapsApiKey": ""
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#050816"
+      },
+      "package": "com.socialmap.app",
+      "config": {
+        "googleMaps": {
+          "apiKey": ""
+        }
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "extra": {
+      "googleClientId": "270053226581-s5u948jqm1q1smfvk1jhp7c0lldk493h.apps.googleusercontent.com",
+      "apiUrl": ""
+    },
+    "plugins": [
+      "expo-router",
+      "expo-location",
+      "expo-notifications",
+      "expo-secure-store",
+      "expo-image-picker",
+      "expo-asset",
+      "expo-web-browser"
+    ]
+  }
+}

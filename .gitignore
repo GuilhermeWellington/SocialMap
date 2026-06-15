@@ -1,0 +1,29 @@
+node_modules/
+dist/
+.next/
+*.tsbuildinfo
+.env
+.env.local
+uploads/*
+!uploads/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Expo
+mobile/.expo/
+mobile/web-build/
+
+# Docker
+docker/data/
+
+# Logs
+*.log
+npm-debug.log*

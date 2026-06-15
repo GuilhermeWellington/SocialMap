@@ -1,0 +1,20 @@
+import React from 'react'
+import { View, Text } from 'react-native'
+
+const MapView = ({ children, ...props }: any) => (
+  <View {...props} style={[props.style, { backgroundColor: '#1a1a2e' }]}>
+    <Text style={{ textAlign: 'center', padding: 20, color: '#888' }}>
+      Mapa indisponível na web
+    </Text>
+    {children}
+  </View>
+)
+
+const Marker = ({ children, ...props }: any) => (
+  <View {...props}>
+    {children || <Text style={{ color: '#ff4444' }}>📍</Text>}
+  </View>
+)
+
+export { MapView, Marker }
+export default MapView

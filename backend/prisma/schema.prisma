@@ -1,0 +1,291 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+  ESTABLISHMENT_OWNER
+}
+
+enum EstablishmentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELED
+  EXPIRED
+  TRIAL
+}
+
+model User {
+  id                String           @id @default(uuid())
+  name              String
+  email             String           @unique
+  password          String?
+  googleId          String?          @unique
+  avatar            String?
+  phone             String?
+  role              UserRole         @default(USER)
+  points            Int              @default(0)
+  onboardingSeen    Boolean          @default(false)
+  pushToken         String?
+  settings          UserSettings?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  photos            Photo[]
+  reviews           Review[]
+  favorites         Favorite[]
+  checkins          Checkin[]
+  eventParticipants EventParticipant[]
+  notifications     Notification[]
+  subscription      Subscription?
+  redemptions       Redemption[]
+  ownedEstablishments Establishment[]
+
+  @@map("users")
+}
+
+model UserSettings {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  pushEnabled     Boolean  @default(true)
+  emailEnabled    Boolean  @default(true)
+  darkMode        Boolean  @default(true)
+  locationEnabled Boolean  @default(true)
+  privacyProfile  Boolean  @default(false)
+  interests       String   @default("")
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("user_settings")
+}
+
+model Category {
+  id             String         @id @default(uuid())
+  name           String
+  slug           String         @unique
+  icon           String?
+  image          String?
+  order          Int            @default(0)
+  establishments Establishment[]
+  createdAt      DateTime       @default(now())
+
+  @@map("categories")
+}
+
+model Establishment {
+  id            String               @id @default(uuid())
+  name          String
+  description   String
+  latitude      Float
+  longitude     Float
+  address       String?
+  phone         String?
+  website       String?
+  whatsapp      String?
+  instagram     String?
+  categoryId    String
+  category      Category             @relation(fields: [categoryId], references: [id])
+  ownerId       String?
+  owner         User?                @relation(fields: [ownerId], references: [id])
+  status        EstablishmentStatus  @default(PENDING)
+  rating        Float                @default(0)
+  reviewCount   Int                  @default(0)
+  priceRange    Int?                 @default(1)
+  featured      Boolean              @default(false)
+  viewCount     Int                  @default(0)
+  openTime      String?
+  closeTime     String?
+  openOnWeekends Boolean             @default(true)
+  photos        Photo[]
+  reviews       Review[]
+  favorites     Favorite[]
+  checkins      Checkin[]
+  events        Event[]
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  @@index([categoryId])
+  @@index([latitude, longitude])
+  @@map("establishments")
+}
+
+model Photo {
+  id              String       @id @default(uuid())
+  url             String
+  thumbUrl        String?
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  reviewId        String?
+  review          Review?      @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  userId          String?
+  user            User?        @relation(fields: [userId], references: [id])
+  order           Int          @default(0)
+  createdAt       DateTime     @default(now())
+
+  @@index([establishmentId])
+  @@map("photos")
+}
+
+model Review {
+  id              String   @id @default(uuid())
+  rating          Int
+  comment         String?
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  photos          Photo[]
+  likes           Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([userId, establishmentId])
+  @@index([establishmentId])
+  @@map("reviews")
+}
+
+model Favorite {
+  id              String       @id @default(uuid())
+  userId          String
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  createdAt       DateTime     @default(now())
+
+  @@unique([userId, establishmentId])
+  @@map("favorites")
+}
+
+model Checkin {
+  id              String       @id @default(uuid())
+  userId          String
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  pointsEarned    Int          @default(10)
+  createdAt       DateTime     @default(now())
+
+  @@index([userId])
+  @@index([establishmentId])
+  @@map("checkins")
+}
+
+model Event {
+  id              String             @id @default(uuid())
+  title           String
+  description     String?
+  image           String?
+  date            DateTime
+  endDate         DateTime?
+  latitude        Float?
+  longitude       Float?
+  address         String?
+  establishmentId String
+  establishment   Establishment      @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  maxParticipants Int?
+  participants    EventParticipant[]
+  featured        Boolean            @default(false)
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  @@index([establishmentId])
+  @@index([date])
+  @@map("events")
+}
+
+model EventParticipant {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  eventId   String
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, eventId])
+  @@map("event_participants")
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  type      String?
+  data      Json?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@map("notifications")
+}
+
+model Plan {
+  id          String         @id @default(uuid())
+  name        String
+  slug        String         @unique
+  description String?
+  price       Float
+  features    Json
+  highlighted Boolean        @default(false)
+  order       Int            @default(0)
+  active      Boolean        @default(true)
+  subscriptions Subscription[]
+  createdAt   DateTime       @default(now())
+
+  @@map("plans")
+}
+
+model Subscription {
+  id            String             @id @default(uuid())
+  userId        String             @unique
+  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planId        String
+  plan          Plan               @relation(fields: [planId], references: [id])
+  status        SubscriptionStatus @default(ACTIVE)
+  startDate     DateTime           @default(now())
+  endDate       DateTime?
+  autoRenew     Boolean            @default(true)
+  paymentMethod String?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  @@map("subscriptions")
+}
+
+model Reward {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  points      Int
+  image       String?
+  active      Boolean  @default(true)
+  redemptions Redemption[]
+  createdAt   DateTime @default(now())
+
+  @@map("rewards")
+}
+
+model Redemption {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rewardId  String
+  reward    Reward   @relation(fields: [rewardId], references: [id])
+  pointsSpent Int
+  createdAt DateTime @default(now())
+
+  @@map("redemptions")
+}
